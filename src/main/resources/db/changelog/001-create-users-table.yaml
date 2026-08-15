@@ -1,0 +1,83 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-users-table
+      author: mark
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: varchar(100)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: address_line_1
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: address_line_2
+                  type: varchar(255)
+
+              - column:
+                  name: address_line_3
+                  type: varchar(255)
+
+              - column:
+                  name: town
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: county
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: postcode
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: phone_number
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: email
+                  type: varchar(320)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: password_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_timestamp
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_timestamp
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
