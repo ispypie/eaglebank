@@ -1,7 +1,9 @@
 package com.eaglebank.account;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -119,6 +121,39 @@ public class AccountRepository {
             delete from accounts
             where account_number = :accountNumber
             """).param("accountNumber", accountNumber).update();
+    }
+
+    public void deposit(String accountNumber, BigDecimal amount, Instant updatedTimestamp) {
+
+        jdbcClient
+                .sql("""
+                    update accounts
+                    set balance = balance + :amount,
+                        updated_timestamp = :updatedTimestamp
+                    where account_number = :accountNumber
+                    """)
+                .param("amount", amount)
+                .param("updatedTimestamp", updatedTimestamp.atOffset(ZoneOffset.UTC))
+                .param("accountNumber", accountNumber)
+                .update();
+    }
+
+    public boolean withdraw(String accountNumber, BigDecimal amount, Instant updatedTimestamp) {
+
+        var rowsUpdated = jdbcClient
+                .sql("""
+                    update accounts
+                    set balance = balance - :amount,
+                        updated_timestamp = :updatedTimestamp
+                    where account_number = :accountNumber
+                      and balance >= :amount
+                    """)
+                .param("amount", amount)
+                .param("updatedTimestamp", updatedTimestamp.atOffset(ZoneOffset.UTC))
+                .param("accountNumber", accountNumber)
+                .update();
+
+        return rowsUpdated == 1;
     }
 
     private BankAccount mapAccount(ResultSet rs, int rowNum) throws SQLException {

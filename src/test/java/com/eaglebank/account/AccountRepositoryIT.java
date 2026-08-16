@@ -6,6 +6,7 @@ import com.eaglebank.IntegrationTest;
 import com.eaglebank.test.helpers.TestAccounts;
 import com.eaglebank.test.helpers.TestUsers;
 import com.eaglebank.user.UserRepository;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -80,5 +81,67 @@ class AccountRepositoryIT extends IntegrationTest {
         repository.delete(account.accountNumber());
 
         assertThat(repository.findByAccountNumber(account.accountNumber())).isEmpty();
+    }
+
+    @Test
+    void depositsIntoAccount() {
+        var user = TestUsers.John.user();
+        var account = TestAccounts.Personal.account();
+
+        userRepository.save(user);
+        repository.save(account);
+
+        var updatedTimestamp = account.updatedTimestamp().plusSeconds(60);
+
+        repository.deposit(account.accountNumber(), new BigDecimal("100.00"), updatedTimestamp);
+
+        var result = repository.findByAccountNumber(account.accountNumber());
+
+        assertThat(result).hasValueSatisfying(updated -> {
+            assertThat(updated.balance()).isEqualByComparingTo("100.00");
+            assertThat(updated.updatedTimestamp()).isEqualTo(updatedTimestamp);
+        });
+    }
+
+    @Test
+    void withdrawsFromAccountWhenFundsAreAvailable() {
+        var user = TestUsers.John.user();
+        var account = TestAccounts.Personal.account();
+
+        userRepository.save(user);
+        repository.save(account);
+
+        repository.deposit(account.accountNumber(), new BigDecimal("100.00"), account.updatedTimestamp());
+
+        var withdrawn = repository.withdraw(
+                account.accountNumber(),
+                new BigDecimal("40.00"),
+                account.updatedTimestamp().plusSeconds(60));
+
+        assertThat(withdrawn).isTrue();
+
+        var result = repository.findByAccountNumber(account.accountNumber());
+
+        assertThat(result)
+                .hasValueSatisfying(updated -> assertThat(updated.balance()).isEqualByComparingTo("60.00"));
+    }
+
+    @Test
+    void doesNotWithdrawWhenFundsAreInsufficient() {
+        var user = TestUsers.John.user();
+        var account = TestAccounts.Personal.account();
+
+        userRepository.save(user);
+        repository.save(account);
+
+        var withdrawn =
+                repository.withdraw(account.accountNumber(), new BigDecimal("100.00"), account.updatedTimestamp());
+
+        assertThat(withdrawn).isFalse();
+
+        var result = repository.findByAccountNumber(account.accountNumber());
+
+        assertThat(result)
+                .hasValueSatisfying(updated -> assertThat(updated.balance()).isEqualByComparingTo("0.00"));
     }
 }

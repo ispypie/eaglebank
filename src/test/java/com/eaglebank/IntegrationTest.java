@@ -25,7 +25,7 @@ public abstract class IntegrationTest {
     @BeforeEach
     void cleanUp() {
         jdbcClient.sql("""
-                truncate table accounts, users cascade;
+                truncate table transactions, accounts, users cascade;
             """).update();
     }
 }
