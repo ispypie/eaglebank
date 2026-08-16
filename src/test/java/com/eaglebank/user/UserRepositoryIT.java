@@ -44,4 +44,25 @@ class UserRepositoryIT extends IntegrationTest {
 
         assertThat(repository.findByEmail("nobody@example.com")).isEmpty();
     }
+
+    @Test
+    void updatesUser() {
+        var user = TestUsers.John.user();
+
+        repository.save(user);
+
+        var updated = new User(
+                user.id(),
+                "John Updated",
+                user.address(),
+                "+447700900999",
+                "john.updated@example.com",
+                user.passwordHash(),
+                user.createdTimestamp(),
+                user.updatedTimestamp().plusSeconds(60));
+
+        repository.update(updated);
+
+        assertThat(repository.findById(user.id())).hasValue(updated);
+    }
 }

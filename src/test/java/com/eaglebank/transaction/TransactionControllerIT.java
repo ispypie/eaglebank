@@ -35,7 +35,8 @@ public class TransactionControllerIT extends IntegrationTest {
 
     @Test
     void createsDepositAndUpdatesBalance() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 
@@ -61,7 +62,8 @@ public class TransactionControllerIT extends IntegrationTest {
 
     @Test
     void createsWithdrawalAndUpdatesBalance() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 
@@ -92,7 +94,8 @@ public class TransactionControllerIT extends IntegrationTest {
 
     @Test
     void rejectsWithdrawalWithInsufficientFunds() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 
@@ -114,7 +117,8 @@ public class TransactionControllerIT extends IntegrationTest {
 
     @Test
     void listsTransactions() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 
@@ -146,7 +150,8 @@ public class TransactionControllerIT extends IntegrationTest {
 
     @Test
     void getTransaction() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 

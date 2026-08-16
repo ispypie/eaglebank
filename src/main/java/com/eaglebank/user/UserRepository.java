@@ -134,4 +134,41 @@ public class UserRepository {
             where email = :email
             """).param("email", email).query(this::mapUser).optional();
     }
+
+    public void update(User user) {
+        jdbcClient
+                .sql("""
+                    update users
+                    set name = :name,
+                        address_line_1 = :addressLine1,
+                        address_line_2 = :addressLine2,
+                        address_line_3 = :addressLine3,
+                        town = :town,
+                        county = :county,
+                        postcode = :postcode,
+                        phone_number = :phoneNumber,
+                        email = :email,
+                        updated_timestamp = :updatedTimestamp
+                    where id = :id
+                    """)
+                .param("name", user.name())
+                .param("addressLine1", user.address().line1())
+                .param("addressLine2", user.address().line2())
+                .param("addressLine3", user.address().line3())
+                .param("town", user.address().town())
+                .param("county", user.address().county())
+                .param("postcode", user.address().postcode())
+                .param("phoneNumber", user.phoneNumber())
+                .param("email", user.email())
+                .param("updatedTimestamp", user.updatedTimestamp().atOffset(ZoneOffset.UTC))
+                .param("id", user.id())
+                .update();
+    }
+
+    public void delete(String userId) {
+        jdbcClient.sql("""
+            delete from users
+            where id = :userId
+            """).param("userId", userId).update();
+    }
 }

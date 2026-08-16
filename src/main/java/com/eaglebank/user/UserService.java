@@ -1,6 +1,8 @@
 package com.eaglebank.user;
 
+import com.eaglebank.account.AccountRepository;
 import com.eaglebank.user.api.CreateUserRequest;
+import com.eaglebank.user.api.UpdateUserRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
@@ -12,11 +14,17 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    private final AccountRepository accountRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, Clock clock) {
+    public UserService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            Clock clock,
+            AccountRepository accountRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
+        this.accountRepository = accountRepository;
     }
 
     public User create(CreateUserRequest request) {
@@ -45,5 +53,54 @@ public class UserService {
         userRepository.save(user);
 
         return user;
+    }
+
+    public User get(String authenticatedUserId, String userId) {
+        var user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+
+        if (!user.id().equals(authenticatedUserId)) {
+            throw new UserAccessDeniedException();
+        }
+
+        return user;
+    }
+
+    public User update(String authenticatedUserId, String userId, UpdateUserRequest request) {
+
+        var user = get(authenticatedUserId, userId);
+        var now = Instant.now(clock);
+
+        var updated = new User(
+                user.id(),
+                request.name() != null ? request.name() : user.name(),
+                request.address() != null
+                        ? new Address(
+                                request.address().line1(),
+                                request.address().line2(),
+                                request.address().line3(),
+                                request.address().town(),
+                                request.address().county(),
+                                request.address().postcode())
+                        : user.address(),
+                request.phoneNumber() != null ? request.phoneNumber() : user.phoneNumber(),
+                request.email() != null ? request.email() : user.email(),
+                user.passwordHash(),
+                user.createdTimestamp(),
+                now);
+
+        userRepository.update(updated);
+
+        return updated;
+    }
+
+    public void delete(String authenticatedUserId, String userId) {
+
+        var user = get(authenticatedUserId, userId);
+
+        if (!accountRepository.findByUserId(user.id()).isEmpty()) {
+            throw new UserHasAccountsException();
+        }
+
+        userRepository.delete(user.id());
     }
 }

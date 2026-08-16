@@ -5,7 +5,10 @@ import com.eaglebank.account.AccountNotFoundException;
 import com.eaglebank.auth.InvalidCredentialsException;
 import com.eaglebank.transaction.InsufficientFundsException;
 import com.eaglebank.transaction.TransactionNotFoundException;
+import com.eaglebank.user.UserAccessDeniedException;
 import com.eaglebank.user.UserAlreadyExistsException;
+import com.eaglebank.user.UserHasAccountsException;
+import com.eaglebank.user.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -70,6 +73,36 @@ public class GlobalExceptionHandler {
         problem.setTitle("Transaction not found");
         problem.setDetail("The transaction could not be found.");
         problem.setProperty("code", "TRANSACTION_NOT_FOUND");
+
+        return problem;
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    ProblemDetail handleUserNotFound() {
+        var problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        problem.setTitle("User not found");
+        problem.setDetail("The user could not be found.");
+        problem.setProperty("code", "USER_NOT_FOUND");
+
+        return problem;
+    }
+
+    @ExceptionHandler(UserAccessDeniedException.class)
+    ProblemDetail handleUserAccessDenied() {
+        var problem = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
+        problem.setTitle("Forbidden");
+        problem.setDetail("You are not allowed to access this user.");
+        problem.setProperty("code", "USER_ACCESS_DENIED");
+
+        return problem;
+    }
+
+    @ExceptionHandler(UserHasAccountsException.class)
+    ProblemDetail handleUserHasAccounts() {
+        var problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        problem.setTitle("User has bank accounts");
+        problem.setDetail("A user cannot be deleted while they are associated with a bank account.");
+        problem.setProperty("code", "USER_HAS_ACCOUNTS");
 
         return problem;
     }

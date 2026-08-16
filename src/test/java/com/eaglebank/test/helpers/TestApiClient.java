@@ -20,24 +20,32 @@ public final class TestApiClient {
         this.objectMapper = objectMapper;
     }
 
-    public String registerAndLogin(CreateUserRequest request) throws Exception {
-        mockMvc.perform(post("/v1/users")
+    public AuthenticatedUser registerAndLogin(CreateUserRequest request) throws Exception {
+        var registrationResult = mockMvc.perform(post("/v1/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        var userId = objectMapper
+                .readTree(registrationResult.getResponse().getContentAsString())
+                .get("id")
+                .asString();
 
         var loginRequest = new LoginRequest(request.email(), request.password());
 
-        var result = mockMvc.perform(post("/v1/auth/login")
+        var loginResult = mockMvc.perform(post("/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andReturn();
 
-        return objectMapper
-                .readTree(result.getResponse().getContentAsString())
+        var token = objectMapper
+                .readTree(loginResult.getResponse().getContentAsString())
                 .get("token")
                 .asString();
+
+        return new AuthenticatedUser(userId, token);
     }
 
     public String createAccount(String token, CreateBankAccountRequest request) throws Exception {

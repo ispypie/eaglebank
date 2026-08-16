@@ -74,11 +74,12 @@ public class AccountControllerIT extends IntegrationTest {
 
     @Test
     void getsAccount() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var authenticatedUser = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
 
-        var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
+        var accountNumber = apiClient.createAccount(authenticatedUser.token(), TestAccounts.Personal.createRequest());
 
-        mockMvc.perform(get("/v1/accounts/{accountNumber}", accountNumber).header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/v1/accounts/{accountNumber}", accountNumber)
+                        .header("Authorization", "Bearer " + authenticatedUser.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accountNumber").value(accountNumber))
                 .andExpect(jsonPath("$.sortCode").value("10-10-10"))
@@ -90,8 +91,10 @@ public class AccountControllerIT extends IntegrationTest {
 
     @Test
     void getsOwnedAccount() throws Exception {
-        var tokenJohn = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
-        var tokenBob = apiClient.registerAndLogin(TestUsers.Bob.createUserRequest());
+        var tokenJohn =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
+        var tokenBob =
+                apiClient.registerAndLogin(TestUsers.Bob.createUserRequest()).token();
         var accountNumberJohn = apiClient.createAccount(tokenJohn, TestAccounts.Personal.createRequest());
         apiClient.createAccount(tokenBob, TestAccounts.Personal.createRequest());
 
@@ -103,7 +106,8 @@ public class AccountControllerIT extends IntegrationTest {
 
     @Test
     void returnsNotFoundForMissingAccount() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         mockMvc.perform(get("/v1/accounts/{accountNumber}", "01999999").header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
@@ -113,11 +117,13 @@ public class AccountControllerIT extends IntegrationTest {
 
     @Test
     void rejectsAccessToNonOwnedAccount() throws Exception {
-        var tokenJohn = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var tokenJohn =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(tokenJohn, TestAccounts.Personal.createRequest());
 
-        var tokenBob = apiClient.registerAndLogin(TestUsers.Bob.createUserRequest());
+        var tokenBob =
+                apiClient.registerAndLogin(TestUsers.Bob.createUserRequest()).token();
 
         mockMvc.perform(get("/v1/accounts/{accountNumber}", accountNumber)
                         .header("Authorization", "Bearer " + tokenBob))
@@ -128,7 +134,8 @@ public class AccountControllerIT extends IntegrationTest {
 
     @Test
     void updatesAccount() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 
@@ -148,7 +155,8 @@ public class AccountControllerIT extends IntegrationTest {
 
     @Test
     void deletesAccount() throws Exception {
-        var token = apiClient.registerAndLogin(TestUsers.John.createUserRequest());
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
 
         var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
 
