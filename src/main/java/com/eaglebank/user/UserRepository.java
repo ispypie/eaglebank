@@ -113,4 +113,25 @@ public class UserRepository {
             )
             """).param("email", email).query(boolean.class).single();
     }
+
+    public Optional<User> findByEmail(String email) {
+        return jdbcClient.sql("""
+            select
+                id,
+                name,
+                address_line_1,
+                address_line_2,
+                address_line_3,
+                town,
+                county,
+                postcode,
+                phone_number,
+                email,
+                password_hash,
+                created_timestamp,
+                updated_timestamp
+            from users
+            where email = :email
+            """).param("email", email).query(this::mapUser).optional();
+    }
 }

@@ -33,4 +33,15 @@ class UserRepositoryIT extends IntegrationTest {
         assertThat(repository.existsByEmail("john@example.com")).isTrue();
         assertThat(repository.existsByEmail("missing@example.com")).isFalse();
     }
+
+    @Test
+    void findsByEmail() {
+        var user = TestUsers.John.user();
+
+        repository.save(user);
+
+        assertThat(repository.findByEmail(user.email())).hasValue(user);
+
+        assertThat(repository.findByEmail("nobody@example.com")).isEmpty();
+    }
 }
