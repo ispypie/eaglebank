@@ -2,6 +2,7 @@ package com.eaglebank.exception;
 
 import com.eaglebank.account.AccountAccessDeniedException;
 import com.eaglebank.account.AccountNotFoundException;
+import com.eaglebank.account.AccountNumberGenerationException;
 import com.eaglebank.auth.InvalidCredentialsException;
 import com.eaglebank.transaction.InsufficientFundsException;
 import com.eaglebank.transaction.TransactionNotFoundException;
@@ -9,13 +10,25 @@ import com.eaglebank.user.UserAccessDeniedException;
 import com.eaglebank.user.UserAlreadyExistsException;
 import com.eaglebank.user.UserHasAccountsException;
 import com.eaglebank.user.UserNotFoundException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail handleValidation() {
+        var problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("Invalid request");
+        problem.setDetail("One or more request fields failed validation.");
+        problem.setProperty("code", "VALIDATION_ERROR");
+
+        return problem;
+    }
 
     @ExceptionHandler(UserAlreadyExistsException.class)
     ProblemDetail handleUserAlreadyExists(UserAlreadyExistsException exception) {
@@ -103,6 +116,26 @@ public class GlobalExceptionHandler {
         problem.setTitle("User has bank accounts");
         problem.setDetail("A user cannot be deleted while they are associated with a bank account.");
         problem.setProperty("code", "USER_HAS_ACCOUNTS");
+
+        return problem;
+    }
+
+    @ExceptionHandler(AccountNumberGenerationException.class)
+    ProblemDetail handleAccountNumberGeneration() {
+        var problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+        problem.setTitle("Account number generation failed");
+        problem.setDetail("A unique account number could not be allocated.");
+        problem.setProperty("code", "ACCOUNT_NUMBER_GENERATION_FAILED");
+
+        return problem;
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    ProblemDetail handleDataAccess() {
+        var problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+        problem.setTitle("Database operation failed");
+        problem.setDetail("The request could not be completed due to a database error.");
+        problem.setProperty("code", "DATABASE_ERROR");
 
         return problem;
     }

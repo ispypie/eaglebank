@@ -116,6 +116,47 @@ public class TransactionControllerIT extends IntegrationTest {
     }
 
     @Test
+    void rejectsInvalidTransactionAmount() throws Exception {
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
+        var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
+        var request = new CreateTransactionRequest(new BigDecimal("10.001"), "GBP", "deposit", null);
+
+        mockMvc.perform(post("/v1/accounts/{accountNumber}/transactions", accountNumber)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void rollsBackBalanceWhenTransactionInsertFails() throws Exception {
+        var token =
+                apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();
+        var accountNumber = apiClient.createAccount(token, TestAccounts.Personal.createRequest());
+        var request = new CreateTransactionRequest(new BigDecimal("100.00"), "GBP", "deposit", "x".repeat(256));
+
+        mockMvc.perform(post("/v1/accounts/{accountNumber}/transactions", accountNumber)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("DATABASE_ERROR"));
+
+        mockMvc.perform(get("/v1/accounts/{accountNumber}", accountNumber).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.balance").value(0.00));
+
+        mockMvc.perform(get("/v1/accounts/{accountNumber}/transactions", accountNumber)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions").isEmpty());
+    }
+
+    @Test
     void listsTransactions() throws Exception {
         var token =
                 apiClient.registerAndLogin(TestUsers.John.createUserRequest()).token();

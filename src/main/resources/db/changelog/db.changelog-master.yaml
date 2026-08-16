@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/002-create-accounts-table.yaml
   - include:
       file: db/changelog/003-create-transactions-table.yaml
+  - include:
+      file: db/changelog/004-add-query-indexes.yaml

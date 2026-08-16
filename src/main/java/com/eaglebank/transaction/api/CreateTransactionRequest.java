@@ -4,7 +4,8 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public record CreateTransactionRequest(
-        @NotNull @DecimalMin("0.01") @DecimalMax("10000.00") BigDecimal amount,
+        @NotNull @DecimalMin("0.00") @DecimalMax("10000.00") @Digits(integer = 5, fraction = 2)
+        BigDecimal amount,
 
         @NotBlank @Pattern(regexp = "GBP") String currency,
 

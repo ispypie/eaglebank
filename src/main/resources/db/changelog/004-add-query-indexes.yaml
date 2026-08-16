@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-query-indexes
+      author: mark
+      changes:
+        - createIndex:
+            tableName: accounts
+            indexName: idx_accounts_user_id
+            columns:
+              - column:
+                  name: user_id
+
+        - createIndex:
+            tableName: transactions
+            indexName: idx_transactions_account_number
+            columns:
+              - column:
+                  name: account_number

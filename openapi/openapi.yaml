@@ -72,27 +72,27 @@ paths:
         '400':
           description: Invalid details supplied
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the transaction
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
     get:
       tags:
         - account
@@ -110,15 +110,15 @@ paths:
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
   /v1/accounts/{accountNumber}:
     get:
       tags:
@@ -145,33 +145,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: The user was not authenticated
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the bank account details
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
     patch:
       tags:
         - account
@@ -204,33 +204,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to update the bank account details
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
     delete:
       tags:
         - account
@@ -252,33 +252,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to delete the bank account details
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
 
   /v1/accounts/{accountNumber}/transactions:
     post:
@@ -313,39 +313,39 @@ paths:
         '400':
           description: Invalid details supplied
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: '#/components/schemas/BadRequestErrorResponse'
+                $ref: '#/components/schemas/ProblemDetail'
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to delete the bank account details
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '422':
           description: Insufficient funds to process transaction
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
     get:
       tags:
         - transaction
@@ -371,33 +371,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the transactions
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
   /v1/accounts/{accountNumber}/transactions/{transactionId}:
     get:
       tags:
@@ -418,7 +418,7 @@ paths:
           required: true
           schema:
             type: string
-            pattern: ^tan-[A-Za-z0-9]$
+            pattern: ^tan-[A-Za-z0-9]+$
       security:
         - bearerAuth: [ ]
       responses:
@@ -431,33 +431,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the transaction
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
   /v1/users:
     post:
       tags:
@@ -497,9 +497,9 @@ paths:
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
   /v1/users/{userId}:
     get:
       tags:
@@ -526,33 +526,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the transaction
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: User was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
     patch:
       tags:
         - user
@@ -585,33 +585,33 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the transaction
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: User was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
     delete:
       tags:
         - user
@@ -633,39 +633,39 @@ paths:
         '400':
           description: The request didn't supply all the necessary data
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/BadRequestErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: User was not found
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '401':
           description: Access token is missing or invalid
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '403':
           description: The user is not allowed to access the transaction
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '409':
           description: A user cannot be deleted when they are associated with a bank account
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
         '500':
           description: An unexpected error occurred
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ProblemDetail"
 components:
   schemas:
     ProblemDetail:
@@ -758,7 +758,7 @@ components:
       properties:
         accountNumber:
           type: string
-          format: ^01\d{6}$
+          pattern: ^01\d{6}$
           examples:
             - "01234567"
             - "01765432"
@@ -838,7 +838,7 @@ components:
       properties:
         id:
           type: string
-          pattern: ^tan-[A-Za-z0-9]$
+          pattern: ^tan-[A-Za-z0-9]+$
           examples:
             - tan-123abc
         amount:
@@ -859,7 +859,7 @@ components:
           type: string
         userId:
           type: string
-          format: ^usr-[A-Za-z0-9]+$
+          pattern: ^usr-[A-Za-z0-9]+$
           examples:
             - usr-abc123
         createdTimestamp:
@@ -900,7 +900,7 @@ components:
               type: string
         phoneNumber:
           type: string
-          format: ^\+[1-9]\d{1,14}$
+          pattern: ^\+[1-9]\d{1,14}$
         email:
           type: string
           format: email
@@ -936,7 +936,7 @@ components:
               type: string
         phoneNumber:
           type: string
-          format: ^\+[1-9]\d{1,14}$
+          pattern: ^\+[1-9]\d{1,14}$
         email:
           type: string
           format: email
@@ -953,7 +953,7 @@ components:
       properties:
         id:
           type: string
-          format: ^usr-[A-Za-z0-9]+$
+          pattern: ^usr-[A-Za-z0-9]+$
         name:
           type: string
           examples:
@@ -980,7 +980,7 @@ components:
               type: string
         phoneNumber:
           type: string
-          format: ^\+[1-9]\d{1,14}$
+          pattern: ^\+[1-9]\d{1,14}$
         email:
           type: string
           format: email
@@ -990,36 +990,6 @@ components:
         updatedTimestamp:
           type: string
           format: 'date-time'
-    ErrorResponse:
-      type: object
-      required:
-        - message
-      properties:
-        message:
-          type: string
-    BadRequestErrorResponse:
-      type: object
-      required:
-        - message
-        - details
-      properties:
-        message:
-          type: string
-        details:
-          type: array
-          items:
-            type: object
-            required:
-              - field
-              - message
-              - type
-            properties:
-              field:
-                type: string
-              message:
-                type: string
-              type:
-                type: string
   securitySchemes:
     bearerAuth:
       type: http

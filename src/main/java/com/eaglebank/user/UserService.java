@@ -6,6 +6,7 @@ import com.eaglebank.user.api.UpdateUserRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -50,7 +51,11 @@ public class UserService {
                 now,
                 now);
 
-        userRepository.save(user);
+        try {
+            userRepository.save(user);
+        } catch (DuplicateKeyException exception) {
+            throw new UserAlreadyExistsException(request.email());
+        }
 
         return user;
     }
@@ -88,7 +93,11 @@ public class UserService {
                 user.createdTimestamp(),
                 now);
 
-        userRepository.update(updated);
+        try {
+            userRepository.update(updated);
+        } catch (DuplicateKeyException exception) {
+            throw new UserAlreadyExistsException(request.email());
+        }
 
         return updated;
     }
