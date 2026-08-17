@@ -3,3 +3,11 @@ spring:
     name: eaglebank
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      context:
+        include: true

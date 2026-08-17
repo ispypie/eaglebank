@@ -62,6 +62,7 @@ The JWT subject is the user ID. Passwords are BCrypt-hashed and are never return
 - Deposits and withdrawals update balances with atomic SQL. Withdrawals use a conditional update so concurrent requests cannot overdraw an account.
 - `TransactionService.create` is `@Transactional`, keeping the balance update and transaction insert consistent and rolling both back on failure.
 - API failures use RFC 9457 `ProblemDetail` responses with stable application error codes for expected domain failures.
+- Console logs use Spring Boot's structured Logstash JSON format. `X-Request-ID` is accepted or generated, returned to the client, and included in log context for request correlation.
 - The code is organised by feature (`user`, `auth`, `account`, and `transaction`) with controller, service, and repository boundaries.
 
 ## Assumptions and deviations

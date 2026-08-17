@@ -10,6 +10,8 @@ import com.eaglebank.user.UserAccessDeniedException;
 import com.eaglebank.user.UserAlreadyExistsException;
 import com.eaglebank.user.UserHasAccountsException;
 import com.eaglebank.user.UserNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail handleValidation() {
@@ -121,7 +124,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccountNumberGenerationException.class)
-    ProblemDetail handleAccountNumberGeneration() {
+    ProblemDetail handleAccountNumberGeneration(AccountNumberGenerationException exception) {
+        log.atError().setCause(exception).log("Account number generation failed");
+
         var problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
         problem.setTitle("Account number generation failed");
         problem.setDetail("A unique account number could not be allocated.");
@@ -131,7 +136,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DataAccessException.class)
-    ProblemDetail handleDataAccess() {
+    ProblemDetail handleDataAccess(DataAccessException exception) {
+        log.atError().setCause(exception).log("Database operation failed");
+
         var problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
         problem.setTitle("Database operation failed");
         problem.setDetail("The request could not be completed due to a database error.");

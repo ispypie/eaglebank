@@ -7,11 +7,14 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TransactionService {
+    private static final Logger log = LoggerFactory.getLogger(TransactionService.class);
 
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
@@ -41,6 +44,13 @@ public class TransactionService {
             var withdrawn = accountRepository.withdraw(account.accountNumber(), request.amount(), now);
 
             if (!withdrawn) {
+                log.atWarn()
+                        .addKeyValue("userId", userId)
+                        .addKeyValue("accountNumberSuffix", accountNumberSuffix(account.accountNumber()))
+                        .addKeyValue("transactionType", request.type())
+                        .addKeyValue("amount", request.amount())
+                        .addKeyValue("currency", request.currency())
+                        .log("Transaction rejected due to insufficient funds");
                 throw new InsufficientFundsException();
             }
         }
@@ -57,7 +67,20 @@ public class TransactionService {
 
         transactionRepository.save(transaction);
 
+        log.atInfo()
+                .addKeyValue("transactionId", transaction.id())
+                .addKeyValue("userId", userId)
+                .addKeyValue("accountNumberSuffix", accountNumberSuffix(account.accountNumber()))
+                .addKeyValue("transactionType", transaction.type())
+                .addKeyValue("amount", transaction.amount())
+                .addKeyValue("currency", transaction.currency())
+                .log("Transaction created");
+
         return transaction;
+    }
+
+    private String accountNumberSuffix(String accountNumber) {
+        return accountNumber.substring(Math.max(0, accountNumber.length() - 4));
     }
 
     public List<Transaction> list(String userId, String accountNumber) {
