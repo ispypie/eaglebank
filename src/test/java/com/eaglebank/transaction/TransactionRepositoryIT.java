@@ -30,7 +30,7 @@ class TransactionRepositoryIT extends IntegrationTest {
 
         userRepository.save(user);
         accountRepository.save(account);
-        repository.save(transaction);
+        repository.save(transaction, "deposit-key", "a".repeat(64));
 
         var result = repository.findById(transaction.id());
 
@@ -45,7 +45,7 @@ class TransactionRepositoryIT extends IntegrationTest {
 
         userRepository.save(user);
         accountRepository.save(account);
-        repository.save(transaction);
+        repository.save(transaction, "deposit-key", "a".repeat(64));
 
         var result = repository.findByAccountNumber(account.accountNumber());
 

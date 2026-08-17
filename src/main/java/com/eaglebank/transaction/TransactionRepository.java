@@ -18,7 +18,7 @@ public class TransactionRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    public void save(Transaction transaction) {
+    public void save(Transaction transaction, String idempotencyKey, String requestFingerprint) {
         jdbcClient
                 .sql("""
                     insert into transactions (
@@ -29,6 +29,8 @@ public class TransactionRepository {
                         currency,
                         type,
                         reference,
+                        idempotency_key,
+                        request_fingerprint,
                         created_timestamp
                     ) values (
                         :id,
@@ -38,6 +40,8 @@ public class TransactionRepository {
                         :currency,
                         :type,
                         :reference,
+                        :idempotencyKey,
+                        :requestFingerprint,
                         :createdTimestamp
                     )
                     """)
@@ -48,8 +52,45 @@ public class TransactionRepository {
                 .param("currency", transaction.currency())
                 .param("type", transaction.type())
                 .param("reference", transaction.reference())
+                .param("idempotencyKey", idempotencyKey)
+                .param("requestFingerprint", requestFingerprint)
                 .param("createdTimestamp", transaction.createdTimestamp().atOffset(ZoneOffset.UTC))
                 .update();
+    }
+
+    public void acquireIdempotencyLock(String accountNumber, String idempotencyKey) {
+        jdbcClient
+                .sql("""
+                    select 1
+                    from pg_advisory_xact_lock(hashtextextended(:lockKey, 0))
+                    """)
+                .param("lockKey", accountNumber + ":" + idempotencyKey)
+                .query(Integer.class)
+                .single();
+    }
+
+    public Optional<IdempotentTransaction> findByIdempotencyKey(String accountNumber, String idempotencyKey) {
+        return jdbcClient
+                .sql("""
+                    select
+                        id,
+                        account_number,
+                        user_id,
+                        amount,
+                        currency,
+                        type,
+                        reference,
+                        request_fingerprint,
+                        created_timestamp
+                    from transactions
+                    where account_number = :accountNumber
+                      and idempotency_key = :idempotencyKey
+                    """)
+                .param("accountNumber", accountNumber)
+                .param("idempotencyKey", idempotencyKey)
+                .query((rs, rowNum) ->
+                        new IdempotentTransaction(mapTransaction(rs, rowNum), rs.getString("request_fingerprint")))
+                .optional();
     }
 
     public Optional<Transaction> findById(String id) {

@@ -294,6 +294,14 @@ paths:
           schema:
             type: string
             pattern: ^01\d{6}$
+        - name: Idempotency-Key
+          in: header
+          description: Opaque key used to safely retry transaction creation
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 255
       requestBody:
         description: Create a new transaction
         content:
@@ -305,7 +313,12 @@ paths:
         - bearerAuth: [ ]
       responses:
         '201':
-          description: Transaction has been created successfully
+          description: Transaction has been created successfully, or an identical request has been replayed
+          headers:
+            Idempotency-Replayed:
+              description: Present and true when the response replays an existing transaction
+              schema:
+                type: boolean
           content:
             application/json:
               schema:
@@ -330,6 +343,12 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
         '404':
           description: Bank account was not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        '409':
+          description: The idempotency key was previously used for a different request
           content:
             application/problem+json:
               schema:

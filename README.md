@@ -51,6 +51,8 @@ Liquibase applies the schema migrations automatically. The API is available at `
 3. Read the JWT from the response `token` property.
 4. Send protected requests with `Authorization: Bearer <token>`.
 
+Transaction creation also requires an `Idempotency-Key` header. Retrying the same request with the same key returns the original transaction and sets `Idempotency-Replayed: true`; reusing a key for different transaction details returns `409 Conflict`.
+
 The JWT subject is the user ID. Passwords are BCrypt-hashed and are never returned by the API. Authentication uses JWTs signed with RSA. Signing keys are generated when the application starts, which is suitable for this exercise; production should use managed, persistent keys with rotation and secure storage.
 
 ## Technology and design choices
@@ -61,6 +63,7 @@ The JWT subject is the user ID. Passwords are BCrypt-hashed and are never return
 - Monetary values use `BigDecimal` and fixed-scale PostgreSQL numeric columns.
 - Deposits and withdrawals update balances with atomic SQL. Withdrawals use a conditional update so concurrent requests cannot overdraw an account.
 - `TransactionService.create` is `@Transactional`, keeping the balance update and transaction insert consistent and rolling both back on failure.
+- Transaction creation uses account-scoped idempotency keys, database uniqueness, and a PostgreSQL transaction-scoped advisory lock so concurrent retries apply a balance change only once.
 - API failures use RFC 9457 `ProblemDetail` responses with stable application error codes for expected domain failures.
 - The code is organised by feature (`user`, `auth`, `account`, and `transaction`) with controller, service, and repository boundaries.
 

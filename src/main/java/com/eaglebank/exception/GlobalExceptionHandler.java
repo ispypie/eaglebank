@@ -4,6 +4,8 @@ import com.eaglebank.account.AccountAccessDeniedException;
 import com.eaglebank.account.AccountNotFoundException;
 import com.eaglebank.account.AccountNumberGenerationException;
 import com.eaglebank.auth.InvalidCredentialsException;
+import com.eaglebank.transaction.IdempotencyKeyInvalidException;
+import com.eaglebank.transaction.IdempotencyKeyReusedException;
 import com.eaglebank.transaction.InsufficientFundsException;
 import com.eaglebank.transaction.TransactionNotFoundException;
 import com.eaglebank.user.UserAccessDeniedException;
@@ -26,6 +28,26 @@ public class GlobalExceptionHandler {
         problem.setTitle("Invalid request");
         problem.setDetail("One or more request fields failed validation.");
         problem.setProperty("code", "VALIDATION_ERROR");
+
+        return problem;
+    }
+
+    @ExceptionHandler(IdempotencyKeyInvalidException.class)
+    ProblemDetail handleInvalidIdempotencyKey() {
+        var problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("Invalid idempotency key");
+        problem.setDetail("Idempotency-Key must contain between 1 and 255 non-blank characters.");
+        problem.setProperty("code", "INVALID_IDEMPOTENCY_KEY");
+
+        return problem;
+    }
+
+    @ExceptionHandler(IdempotencyKeyReusedException.class)
+    ProblemDetail handleIdempotencyKeyReused() {
+        var problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        problem.setTitle("Idempotency key reused");
+        problem.setDetail("The idempotency key has already been used for a different transaction request.");
+        problem.setProperty("code", "IDEMPOTENCY_KEY_REUSED");
 
         return problem;
     }

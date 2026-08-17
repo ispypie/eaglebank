@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/003-create-transactions-table.yaml
   - include:
       file: db/changelog/004-add-query-indexes.yaml
+  - include:
+      file: db/changelog/005-add-transaction-idempotency.yaml

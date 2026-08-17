@@ -48,11 +48,12 @@ class TransactionServiceTest {
 
         var request = new CreateTransactionRequest(new BigDecimal("100.00"), "GBP", "deposit", "Initial deposit");
 
-        var transaction = transactionService.create(account.userId(), account.accountNumber(), request);
+        var result = transactionService.create(account.userId(), account.accountNumber(), "deposit-key", request);
+        var transaction = result.transaction();
 
         verify(accountRepository).deposit(account.accountNumber(), new BigDecimal("100.00"), now);
 
-        verify(transactionRepository).save(transaction);
+        verify(transactionRepository).save(eq(transaction), eq("deposit-key"), anyString());
 
         assertThat(transaction.id()).startsWith("tan-");
         assertThat(transaction.accountNumber()).isEqualTo(account.accountNumber());
@@ -75,11 +76,12 @@ class TransactionServiceTest {
 
         var request = new CreateTransactionRequest(new BigDecimal("50.00"), "GBP", "withdrawal", "Cash withdrawal");
 
-        var transaction = transactionService.create(account.userId(), account.accountNumber(), request);
+        var result = transactionService.create(account.userId(), account.accountNumber(), "withdrawal-key", request);
+        var transaction = result.transaction();
 
         verify(accountRepository).withdraw(account.accountNumber(), new BigDecimal("50.00"), now);
 
-        verify(transactionRepository).save(transaction);
+        verify(transactionRepository).save(eq(transaction), eq("withdrawal-key"), anyString());
 
         assertThat(transaction.type()).isEqualTo("withdrawal");
         assertThat(transaction.amount()).isEqualByComparingTo("50.00");
@@ -97,9 +99,10 @@ class TransactionServiceTest {
 
         var request = new CreateTransactionRequest(new BigDecimal("100.00"), "GBP", "withdrawal", "Cash withdrawal");
 
-        assertThatThrownBy(() -> transactionService.create(account.userId(), account.accountNumber(), request))
+        assertThatThrownBy(() ->
+                        transactionService.create(account.userId(), account.accountNumber(), "withdrawal-key", request))
                 .isInstanceOf(InsufficientFundsException.class);
 
-        verify(transactionRepository, never()).save(any(Transaction.class));
+        verify(transactionRepository, never()).save(any(Transaction.class), anyString(), anyString());
     }
 }

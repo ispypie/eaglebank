@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-add-transaction-idempotency
+      author: mark
+      changes:
+        - addColumn:
+            tableName: transactions
+            columns:
+              - column:
+                  name: idempotency_key
+                  type: varchar(255)
+              - column:
+                  name: request_fingerprint
+                  type: char(64)
+
+        - addUniqueConstraint:
+            tableName: transactions
+            columnNames: account_number, idempotency_key
+            constraintName: uk_transactions_account_idempotency_key

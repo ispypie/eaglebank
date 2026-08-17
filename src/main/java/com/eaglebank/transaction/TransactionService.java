@@ -30,9 +30,25 @@ public class TransactionService {
     }
 
     @Transactional
-    public Transaction create(String userId, String accountNumber, CreateTransactionRequest request) {
+    public TransactionCreationResult create(
+            String userId, String accountNumber, String idempotencyKey, CreateTransactionRequest request) {
+
+        validateIdempotencyKey(idempotencyKey);
 
         var account = accountService.get(userId, accountNumber);
+        var requestFingerprint = TransactionRequestFingerprint.create(userId, accountNumber, request);
+
+        transactionRepository.acquireIdempotencyLock(account.accountNumber(), idempotencyKey);
+
+        var existing = transactionRepository.findByIdempotencyKey(account.accountNumber(), idempotencyKey);
+        if (existing.isPresent()) {
+            if (!existing.get().requestFingerprint().equals(requestFingerprint)) {
+                throw new IdempotencyKeyReusedException();
+            }
+
+            return new TransactionCreationResult(existing.get().transaction(), true);
+        }
+
         var now = Instant.now(clock);
 
         if ("deposit".equals(request.type())) {
@@ -55,9 +71,15 @@ public class TransactionService {
                 request.reference(),
                 now);
 
-        transactionRepository.save(transaction);
+        transactionRepository.save(transaction, idempotencyKey, requestFingerprint);
 
-        return transaction;
+        return new TransactionCreationResult(transaction, false);
+    }
+
+    private void validateIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 255) {
+            throw new IdempotencyKeyInvalidException();
+        }
     }
 
     public List<Transaction> list(String userId, String accountNumber) {

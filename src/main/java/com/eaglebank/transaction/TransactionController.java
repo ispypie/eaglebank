@@ -5,6 +5,7 @@ import com.eaglebank.transaction.api.ListTransactionsResponse;
 import com.eaglebank.transaction.api.TransactionResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,15 +20,20 @@ public class TransactionController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public TransactionResponse create(
+    public ResponseEntity<TransactionResponse> create(
             @PathVariable String accountNumber,
+            @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateTransactionRequest request,
             Authentication authentication) {
 
-        var transaction = transactionService.create(authentication.getName(), accountNumber, request);
+        var result = transactionService.create(authentication.getName(), accountNumber, idempotencyKey, request);
 
-        return TransactionResponse.from(transaction);
+        var response = ResponseEntity.status(HttpStatus.CREATED);
+        if (result.replayed()) {
+            response.header("Idempotency-Replayed", "true");
+        }
+
+        return response.body(TransactionResponse.from(result.transaction()));
     }
 
     @GetMapping
